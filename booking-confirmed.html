@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmed — Fun Run Trailers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #0B1D33; --sun: #F5A623; --sand: #F7F1E8;
+      --white: #FFFFFF; --text: #1A2A3A; --text-light: #5A6A7A;
+      --green: #2ECC71;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif; color: var(--text);
+      background: var(--sand); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+    .card {
+      background: var(--white); border-radius: 20px;
+      box-shadow: 0 12px 48px rgba(11,29,51,0.15);
+      max-width: 520px; width: 100%; padding: 60px 40px;
+      text-align: center;
+    }
+    .check-circle {
+      width: 80px; height: 80px; margin: 0 auto 24px;
+      background: rgba(46, 204, 113, 0.12);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      animation: pop 0.5s ease-out;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 2rem;
+      color: var(--navy); margin-bottom: 16px;
+    }
+    p {
+      color: var(--text-light); font-size: 1.05rem;
+      line-height: 1.7; margin-bottom: 12px;
+    }
+    .contact {
+      margin-top: 28px; padding-top: 24px;
+      border-top: 1px solid #E8DFD0;
+    }
+    .contact p { font-size: 0.9rem; }
+    .contact a {
+      color: var(--navy); font-weight: 700;
+      text-decoration: none;
+    }
+    .contact a:hover { color: var(--sun); }
+    .btn-home {
+      display: inline-block; margin-top: 28px;
+      padding: 14px 32px; border-radius: 10px;
+      background: var(--navy); color: var(--white);
+      font-weight: 700; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-home:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(11,29,51,0.25); }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="check-circle">
+    <svg width="36" height="36" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <h1>You're All Set!</h1>
+  <p>Your payment has been received and your trailer rental is confirmed. We'll be in touch with pickup details shortly.</p>
+  <p>Check your email for a receipt from Stripe.</p>
+
+  <div class="contact">
+    <p>Questions about your booking? Call us anytime:</p>
+    <p><a href="tel:+17046772863">(704) 677-2863</a></p>
+  </div>
+
+  <a href="index.html" class="btn-home">← Back to Fun Run Trailers</a>
+</div>
+
+</body>
+</html>

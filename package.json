@@ -1,0 +1,8 @@
+{
+  "name": "funruntrailers",
+  "version": "1.0.0",
+  "description": "Fun Run Trailers - Booking System",
+  "dependencies": {
+    "stripe": "^14.0.0"
+  }
+}

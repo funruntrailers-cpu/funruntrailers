@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approve Booking — Fun Run Trailers Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #0B1D33; --sun: #F5A623; --sand: #F7F1E8;
+      --sand-dark: #E8DFD0; --white: #FFFFFF; --text: #1A2A3A;
+      --text-light: #5A6A7A; --green: #2ECC71; --red: #E74C3C;
+      --sky: #4A90D9;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif; color: var(--text);
+      background: var(--sand); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+    .card {
+      background: var(--white); border-radius: 20px;
+      box-shadow: 0 12px 48px rgba(11,29,51,0.15);
+      max-width: 520px; width: 100%; padding: 48px 40px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block; background: rgba(74,144,217,0.1);
+      color: var(--sky); font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 6px 16px; border-radius: 50px; margin-bottom: 20px;
+    }
+    h1 {
+      font-family: 'Playfair Display', serif; font-weight: 800;
+      font-size: 1.8rem; color: var(--navy); margin-bottom: 8px;
+    }
+    .subtitle { color: var(--text-light); margin-bottom: 32px; }
+
+    .details {
+      background: var(--sand); border-radius: 12px;
+      padding: 24px; text-align: left; margin-bottom: 28px;
+    }
+    .detail-row {
+      display: flex; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--sand-dark);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { font-size: 0.85rem; color: var(--text-light); font-weight: 600; }
+    .detail-value { font-weight: 700; color: var(--navy); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 16px 36px; border-radius: 10px; width: 100%;
+      font-family: 'DM Sans', sans-serif; font-size: 1.05rem;
+      font-weight: 700; cursor: pointer; border: none;
+      transition: all 0.25s ease; margin-bottom: 12px;
+    }
+    .btn-approve {
+      background: var(--green); color: var(--white);
+      box-shadow: 0 4px 16px rgba(46,204,113,0.3);
+    }
+    .btn-approve:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46,204,113,0.4); }
+    .btn-approve:disabled { background: var(--sand-dark); color: var(--text-light); box-shadow: none; cursor: wait; transform: none; }
+
+    .result {
+      margin-top: 20px; padding: 20px;
+      border-radius: 12px; display: none;
+    }
+    .result.success { display: block; background: rgba(46,204,113,0.1); }
+    .result.error { display: block; background: rgba(231,76,60,0.1); }
+    .result h3 { font-size: 1rem; margin-bottom: 8px; }
+    .result p { font-size: 0.9rem; color: var(--text-light); line-height: 1.6; }
+    .result a {
+      color: var(--sky); word-break: break-all;
+    }
+    .copy-btn {
+      margin-top: 12px; padding: 10px 20px;
+      background: var(--navy); color: var(--white);
+      border: none; border-radius: 8px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .copy-btn:hover { opacity: 0.9; }
+
+    .loading { display: none; color: var(--text-light); font-size: 0.9rem; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="badge">Admin · Booking Approval</div>
+  <h1>Approve This Booking?</h1>
+  <p class="subtitle">Review the details and click approve to generate a payment link.</p>
+
+  <div class="details" id="details">
+    <div class="detail-row">
+      <span class="detail-label">Customer</span>
+      <span class="detail-value" id="d-name">—</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Email</span>
+      <span class="detail-value" id="d-email">—</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Phone</span>
+      <span class="detail-value" id="d-phone">—</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Dates</span>
+      <span class="detail-value" id="d-dates">—</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Days</span>
+      <span class="detail-value" id="d-days">—</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Total</span>
+      <span class="detail-value" id="d-total">—</span>
+    </div>
+  </div>
+
+  <button class="btn btn-approve" id="approve-btn" onclick="approveBooking()">
+    ✓ Approve & Generate Payment Link
+  </button>
+
+  <p class="loading" id="loading">Creating Stripe checkout session...</p>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  // Parse URL parameters (from the approval link in your email)
+  const params = new URLSearchParams(window.location.search);
+  const bookingData = {
+    name: params.get('name') || '',
+    email: params.get('email') || '',
+    phone: params.get('phone') || '',
+    start_date: params.get('start') || '',
+    end_date: params.get('end') || '',
+    num_days: params.get('days') || '1',
+  };
+
+  const total = parseInt(bookingData.num_days) * 90;
+
+  // Populate the details
+  document.getElementById('d-name').textContent = bookingData.name;
+  document.getElementById('d-email').textContent = bookingData.email;
+  document.getElementById('d-phone').textContent = bookingData.phone;
+  document.getElementById('d-dates').textContent = bookingData.start_date + ' → ' + bookingData.end_date;
+  document.getElementById('d-days').textContent = bookingData.num_days + ' day' + (bookingData.num_days > 1 ? 's' : '');
+  document.getElementById('d-total').textContent = '$' + total;
+
+  async function approveBooking() {
+    const btn = document.getElementById('approve-btn');
+    const loading = document.getElementById('loading');
+    const result = document.getElementById('result');
+
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+    loading.style.display = 'block';
+
+    try {
+      const response = await fetch('/.netlify/functions/create-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_email: bookingData.email,
+          customer_name: bookingData.name,
+          num_days: parseInt(bookingData.num_days),
+          start_date: bookingData.start_date,
+          end_date: bookingData.end_date,
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.checkout_url) {
+        loading.style.display = 'none';
+        result.className = 'result success';
+        result.innerHTML = `
+          <h3>✅ Payment Link Created!</h3>
+          <p>Send this link to <strong>${bookingData.name}</strong> at <strong>${bookingData.email}</strong>:</p>
+          <p style="margin-top: 8px;"><a href="${data.checkout_url}" target="_blank">${data.checkout_url}</a></p>
+          <button class="copy-btn" onclick="copyLink('${data.checkout_url}')">📋 Copy Link</button>
+          <p style="margin-top: 12px; font-size: 0.82rem;">You can also email or text this link to the customer directly.</p>
+        `;
+        btn.style.display = 'none';
+      } else {
+        throw new Error(data.error || 'Unknown error');
+      }
+    } catch (err) {
+      loading.style.display = 'none';
+      result.className = 'result error';
+      result.innerHTML = `
+        <h3>❌ Something went wrong</h3>
+        <p>${err.message}. Please check your Stripe API keys in Netlify environment variables and try again.</p>
+      `;
+      btn.disabled = false;
+      btn.textContent = '✓ Approve & Generate Payment Link';
+    }
+  }
+
+  function copyLink(url) {
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = '📋 Copy Link', 2000);
+    });
+  }
+</script>
+
+</body>
+</html>

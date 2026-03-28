@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Your Trailer — Fun Run Trailers | Lake Norman, NC</title>
+  <meta name="description" content="Reserve your 26ft tritoon trailer rental in the Lake Norman / Mooresville, NC area. Pick your dates, submit your request, and we'll confirm your booking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy: #0B1D33;
+      --deep-blue: #122A4A;
+      --sky: #4A90D9;
+      --sky-light: #6DB3F2;
+      --sun: #F5A623;
+      --sun-glow: #FFD06B;
+      --sand: #F7F1E8;
+      --sand-dark: #E8DFD0;
+      --white: #FFFFFF;
+      --text: #1A2A3A;
+      --text-light: #5A6A7A;
+      --green: #2ECC71;
+      --red: #E74C3C;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(11, 29, 51, 0.12);
+      --shadow-lg: 0 12px 48px rgba(11, 29, 51, 0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--sand);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: rgba(11, 29, 51, 0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 24px;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 800; font-size: 1.35rem; color: var(--white);
+      text-decoration: none; letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--sun); }
+    .nav-back {
+      color: rgba(255,255,255,0.7); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--white); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      background: linear-gradient(165deg, var(--navy), var(--deep-blue));
+      padding: 60px 24px 50px;
+      text-align: center;
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: clamp(2rem, 4vw, 2.8rem);
+      color: var(--white); margin-bottom: 12px;
+    }
+    .page-header p {
+      color: rgba(255,255,255,0.6);
+      font-size: 1.05rem; max-width: 500px; margin: 0 auto;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .booking-container {
+      max-width: 1000px; margin: -30px auto 60px;
+      padding: 0 24px;
+      display: grid; grid-template-columns: 1fr 380px; gap: 32px;
+      position: relative; z-index: 2;
+    }
+
+    /* ── CALENDAR ── */
+    .calendar-card {
+      background: var(--white);
+      border: 1px solid var(--sand-dark);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+    .calendar-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 800; font-size: 1.4rem;
+      color: var(--navy); margin-bottom: 6px;
+    }
+    .calendar-card .subtitle {
+      font-size: 0.9rem; color: var(--text-light);
+      margin-bottom: 28px;
+    }
+
+    .cal-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px;
+    }
+    .cal-nav button {
+      width: 40px; height: 40px;
+      border: 1px solid var(--sand-dark);
+      border-radius: 10px; background: var(--white);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      color: var(--navy);
+    }
+    .cal-nav button:hover {
+      background: var(--sand); border-color: var(--sky);
+    }
+    .cal-month {
+      font-weight: 700; font-size: 1.1rem; color: var(--navy);
+    }
+
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .cal-day-label {
+      text-align: center; font-size: 0.7rem; font-weight: 700;
+      color: var(--text-light); text-transform: uppercase;
+      letter-spacing: 1px; padding: 8px 0;
+    }
+    .cal-day {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; transition: all 0.15s; color: var(--text);
+      position: relative;
+    }
+    .cal-day:hover:not(.empty):not(.past):not(.selected):not(.in-range) {
+      background: var(--sand);
+    }
+    .cal-day.empty { cursor: default; }
+    .cal-day.past {
+      color: var(--sand-dark); cursor: not-allowed;
+    }
+    .cal-day.today {
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px var(--sky-light);
+    }
+    .cal-day.selected {
+      background: var(--navy); color: var(--white); font-weight: 700;
+      box-shadow: 0 2px 8px rgba(11,29,51,0.3);
+    }
+    .cal-day.in-range {
+      background: rgba(74, 144, 217, 0.12); color: var(--navy);
+      border-radius: 4px;
+    }
+    .cal-day.range-start {
+      background: var(--navy); color: var(--white); font-weight: 700;
+      border-radius: 10px 4px 4px 10px;
+      box-shadow: 0 2px 8px rgba(11,29,51,0.3);
+    }
+    .cal-day.range-end {
+      background: var(--navy); color: var(--white); font-weight: 700;
+      border-radius: 4px 10px 10px 4px;
+      box-shadow: 0 2px 8px rgba(11,29,51,0.3);
+    }
+    .cal-day.range-start.range-end {
+      border-radius: 10px;
+    }
+
+    .date-selection {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--sand-dark);
+    }
+    .date-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0;
+    }
+    .date-label {
+      font-size: 0.85rem; font-weight: 600; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .date-value {
+      font-weight: 700; color: var(--navy); font-size: 0.95rem;
+    }
+    .date-value.placeholder { color: var(--sand-dark); font-weight: 500; }
+    .date-divider {
+      height: 1px; background: var(--sand-dark); margin: 4px 0;
+    }
+    .date-total {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 2px solid var(--navy);
+    }
+    .date-total .date-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+    }
+
+    /* ── FORM ── */
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--sand-dark);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      height: fit-content;
+      position: sticky; top: 24px;
+    }
+    .form-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 800; font-size: 1.4rem;
+      color: var(--navy); margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block; font-size: 0.8rem; font-weight: 700;
+      color: var(--text-light); text-transform: uppercase;
+      letter-spacing: 1px; margin-bottom: 8px;
+    }
+    .form-group label .optional {
+      font-weight: 500; text-transform: none;
+      letter-spacing: 0; color: var(--sand-dark);
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%; padding: 14px 16px;
+      border: 2px solid var(--sand-dark);
+      border-radius: 10px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; color: var(--text);
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.12);
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: var(--sand-dark);
+    }
+    .form-group textarea {
+      resize: vertical; min-height: 80px;
+    }
+
+    .form-group input.error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 16px 36px; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all 0.25s ease; width: 100%;
+    }
+    .btn-primary {
+      background: var(--sun); color: var(--navy);
+      box-shadow: 0 4px 24px rgba(245,166,35,0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(245,166,35,0.5);
+    }
+    .btn-primary:disabled {
+      background: var(--sand-dark); color: var(--text-light);
+      box-shadow: none; cursor: not-allowed; transform: none;
+    }
+
+    .form-note {
+      margin-top: 16px;
+      font-size: 0.82rem; color: var(--text-light);
+      text-align: center; line-height: 1.5;
+    }
+
+    .price-preview {
+      background: var(--sand);
+      border-radius: 10px;
+      padding: 16px; margin-bottom: 24px;
+      text-align: center;
+    }
+    .price-preview .days {
+      font-size: 0.85rem; color: var(--text-light); margin-bottom: 4px;
+    }
+    .price-preview .total {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 2rem; color: var(--navy);
+    }
+    .price-preview .total span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 500; color: var(--text-light);
+    }
+    .price-preview.hidden { display: none; }
+
+    /* ── SUCCESS STATE ── */
+    .success-message {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .success-message.visible {
+      display: block;
+    }
+    .success-icon {
+      width: 72px; height: 72px; margin: 0 auto 20px;
+      background: rgba(46, 204, 113, 0.12);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .success-message h2 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 800; font-size: 1.6rem;
+      color: var(--navy); margin-bottom: 12px;
+    }
+    .success-message p {
+      color: var(--text-light); font-size: 0.95rem;
+      max-width: 400px; margin: 0 auto; line-height: 1.7;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 820px) {
+      .booking-container {
+        grid-template-columns: 1fr;
+        margin-top: -20px;
+      }
+      .form-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Fun Run <span>Trailers</span></a>
+    <a href="index.html" class="nav-back">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M19 12H5m0 0l7 7m-7-7l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Home
+    </a>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<div class="page-header">
+  <h1>Request a Booking</h1>
+  <p>Select your dates and fill out your info below. We'll review your request and send you a payment link once approved.</p>
+</div>
+
+<!-- BOOKING FORM -->
+<div class="booking-container" id="booking-form-section">
+  <!-- CALENDAR -->
+  <div class="calendar-card">
+    <h2>Select Your Dates</h2>
+    <p class="subtitle">Click a start date, then click an end date (or the same day for a single-day rental)</p>
+
+    <div class="cal-nav">
+      <button id="prev-month" aria-label="Previous month">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="cal-month" id="cal-month-label"></span>
+      <button id="next-month" aria-label="Next month">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="cal-grid" id="cal-grid">
+      <div class="cal-day-label">Sun</div>
+      <div class="cal-day-label">Mon</div>
+      <div class="cal-day-label">Tue</div>
+      <div class="cal-day-label">Wed</div>
+      <div class="cal-day-label">Thu</div>
+      <div class="cal-day-label">Fri</div>
+      <div class="cal-day-label">Sat</div>
+    </div>
+
+    <div class="date-selection">
+      <div class="date-row">
+        <span class="date-label">Pickup</span>
+        <span class="date-value placeholder" id="start-display">Select a date</span>
+      </div>
+      <div class="date-divider"></div>
+      <div class="date-row">
+        <span class="date-label">Return</span>
+        <span class="date-value placeholder" id="end-display">Select a date</span>
+      </div>
+      <div class="date-row date-total" id="total-row" style="display:none;">
+        <span class="date-label">Estimated Total</span>
+        <span class="date-value" id="total-display"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+    <h2>Your Information</h2>
+
+    <div class="price-preview hidden" id="price-preview">
+      <div class="days" id="preview-days"></div>
+      <div class="total" id="preview-total"></div>
+    </div>
+
+    <form id="booking-form" novalidate>
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="John Smith" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="john@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="(704) 555-1234" required>
+      </div>
+
+      <div class="form-group">
+        <label for="about">About Your Trip <span class="optional">(optional)</span></label>
+        <textarea id="about" name="about" placeholder="Tell us about your plans — where you're heading, boat size, anything we should know..."></textarea>
+      </div>
+
+      <!-- Hidden fields for form data -->
+      <input type="hidden" name="start_date" id="form-start-date">
+      <input type="hidden" name="end_date" id="form-end-date">
+      <input type="hidden" name="num_days" id="form-num-days">
+      <input type="hidden" name="estimated_total" id="form-estimated-total">
+
+      <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+        Select Dates to Continue
+      </button>
+
+      <p class="form-note">
+        This is a booking <em>request</em> — you won't be charged yet. We'll review your dates and send you a secure Stripe payment link once approved.
+      </p>
+    </form>
+
+    <!-- Success Message -->
+    <div class="success-message" id="success-message">
+      <div class="success-icon">
+        <svg width="32" height="32" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Request Submitted!</h2>
+      <p>Thanks! We've received your booking request. We'll review your dates and send you a secure payment link via email shortly.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer style="background: var(--navy); border-top: 1px solid rgba(255,255,255,0.06); padding: 28px 24px; text-align: center; font-size: 0.85rem; color: rgba(255,255,255,0.35);">
+  &copy; 2026 Fun Run Trailers · Mooresville, NC · Lake Norman Area · All rights reserved
+</footer>
+
+<script>
+  // ── CALENDAR LOGIC ──
+  const RATE = 90;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let currentMonth = today.getMonth();
+  let currentYear = today.getFullYear();
+  let startDate = null;
+  let endDate = null;
+
+  const calGrid = document.getElementById('cal-grid');
+  const monthLabel = document.getElementById('cal-month-label');
+  const startDisplay = document.getElementById('start-display');
+  const endDisplay = document.getElementById('end-display');
+  const totalRow = document.getElementById('total-row');
+  const totalDisplay = document.getElementById('total-display');
+  const pricePreview = document.getElementById('price-preview');
+  const previewDays = document.getElementById('preview-days');
+  const previewTotal = document.getElementById('preview-total');
+  const submitBtn = document.getElementById('submit-btn');
+  const formStartDate = document.getElementById('form-start-date');
+  const formEndDate = document.getElementById('form-end-date');
+  const formNumDays = document.getElementById('form-num-days');
+  const formEstimatedTotal = document.getElementById('form-estimated-total');
+
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  function formatDate(d) {
+    return months[d.getMonth()].slice(0,3) + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+
+  function formatDateISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  function daysBetween(a, b) {
+    const ms = b.getTime() - a.getTime();
+    return Math.round(ms / (1000 * 60 * 60 * 24)) + 1;
+  }
+
+  function isSameDay(a, b) {
+    return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function renderCalendar() {
+    // Remove old day cells
+    const oldDays = calGrid.querySelectorAll('.cal-day');
+    oldDays.forEach(d => d.remove());
+
+    monthLabel.textContent = months[currentMonth] + ' ' + currentYear;
+
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    // Empty cells before first day
+    for (let i = 0; i < firstDay; i++) {
+      const el = document.createElement('div');
+      el.className = 'cal-day empty';
+      calGrid.appendChild(el);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(currentYear, currentMonth, d);
+      const el = document.createElement('div');
+      el.className = 'cal-day';
+      el.textContent = d;
+
+      if (date < today) {
+        el.classList.add('past');
+      } else {
+        if (isSameDay(date, today)) el.classList.add('today');
+
+        if (startDate && endDate) {
+          if (isSameDay(date, startDate) && isSameDay(date, endDate)) {
+            el.classList.add('selected', 'range-start', 'range-end');
+          } else if (isSameDay(date, startDate)) {
+            el.classList.add('range-start');
+          } else if (isSameDay(date, endDate)) {
+            el.classList.add('range-end');
+          } else if (date > startDate && date < endDate) {
+            el.classList.add('in-range');
+          }
+        } else if (startDate && isSameDay(date, startDate)) {
+          el.classList.add('selected');
+        }
+
+        el.addEventListener('click', () => selectDate(date));
+      }
+
+      calGrid.appendChild(el);
+    }
+  }
+
+  function selectDate(date) {
+    if (!startDate || (startDate && endDate)) {
+      // Start new selection
+      startDate = date;
+      endDate = null;
+      updateDisplay();
+    } else {
+      // Set end date
+      if (date < startDate) {
+        endDate = startDate;
+        startDate = date;
+      } else {
+        endDate = date;
+      }
+      updateDisplay();
+    }
+    renderCalendar();
+  }
+
+  function updateDisplay() {
+    if (startDate) {
+      startDisplay.textContent = formatDate(startDate);
+      startDisplay.classList.remove('placeholder');
+      formStartDate.value = formatDateISO(startDate);
+    } else {
+      startDisplay.textContent = 'Select a date';
+      startDisplay.classList.add('placeholder');
+      formStartDate.value = '';
+    }
+
+    if (endDate) {
+      endDisplay.textContent = formatDate(endDate);
+      endDisplay.classList.remove('placeholder');
+      formEndDate.value = formatDateISO(endDate);
+
+      const days = daysBetween(startDate, endDate);
+      const total = days * RATE;
+
+      totalRow.style.display = 'flex';
+      totalDisplay.textContent = days + ' day' + (days > 1 ? 's' : '') + ' × $' + RATE + ' = $' + total;
+
+      pricePreview.classList.remove('hidden');
+      previewDays.textContent = days + ' day' + (days > 1 ? 's' : '') + ' · $' + RATE + '/day';
+      previewTotal.innerHTML = '$' + total + ' <span>estimated</span>';
+
+      formNumDays.value = days;
+      formEstimatedTotal.value = '$' + total;
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Booking Request →';
+    } else if (startDate) {
+      endDisplay.textContent = 'Select return date';
+      endDisplay.classList.add('placeholder');
+
+      // Single day — allow submitting
+      const days = 1;
+      const total = RATE;
+      totalRow.style.display = 'flex';
+      totalDisplay.textContent = '1 day × $' + RATE + ' = $' + total;
+
+      pricePreview.classList.remove('hidden');
+      previewDays.textContent = '1 day · $' + RATE + '/day';
+      previewTotal.innerHTML = '$' + total + ' <span>estimated</span>';
+
+      formNumDays.value = 1;
+      formEstimatedTotal.value = '$' + total;
+      formEndDate.value = formatDateISO(startDate);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Booking Request →';
+    } else {
+      totalRow.style.display = 'none';
+      pricePreview.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Select Dates to Continue';
+      formNumDays.value = '';
+      formEstimatedTotal.value = '';
+    }
+  }
+
+  document.getElementById('prev-month').addEventListener('click', () => {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  });
+
+  document.getElementById('next-month').addEventListener('click', () => {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderCalendar();
+  });
+
+  // Prevent going to past months
+  document.getElementById('prev-month').addEventListener('click', () => {
+    const minMonth = today.getMonth();
+    const minYear = today.getFullYear();
+    if (currentYear < minYear || (currentYear === minYear && currentMonth < minMonth)) {
+      currentMonth = minMonth;
+      currentYear = minYear;
+    }
+    renderCalendar();
+  });
+
+  renderCalendar();
+
+  // ── FORM SUBMISSION ──
+  /*
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  FORMSPREE SETUP                                            ║
+    ║  Replace YOUR_FORMSPREE_ID below with your Formspree        ║
+    ║  form ID. Get one free at https://formspree.io              ║
+    ║  Example: https://formspree.io/f/xyzabcde                   ║
+    ╚══════════════════════════════════════════════════════════════╝
+  */
+  const FORMSPREE_URL = 'https://formspree.io/f/xgopojqy';
+
+  document.getElementById('booking-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Validate
+    const name = document.getElementById('name');
+    const email = document.getElementById('email');
+    const phone = document.getElementById('phone');
+    let valid = true;
+
+    [name, email, phone].forEach(el => {
+      el.classList.remove('error');
+      if (!el.value.trim()) {
+        el.classList.add('error');
+        valid = false;
+      }
+    });
+    if (email.value && !email.value.includes('@')) {
+      email.classList.add('error');
+      valid = false;
+    }
+
+    if (!valid || !startDate) return;
+
+    // Disable button
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    // Build form data
+    const formData = {
+      name: name.value.trim(),
+      email: email.value.trim(),
+      phone: phone.value.trim(),
+      about: document.getElementById('about').value.trim(),
+      start_date: formStartDate.value,
+      end_date: formEndDate.value,
+      num_days: formNumDays.value,
+      estimated_total: formEstimatedTotal.value,
+      _subject: '🚤 New Booking Request — ' + name.value.trim() + ' (' + formNumDays.value + ' days)',
+    };
+
+    try {
+      const response = await fetch(FORMSPREE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      if (response.ok) {
+        // Also send SMS notification via Netlify function
+        try {
+          await fetch('/.netlify/functions/notify-sms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: formData.name,
+              phone: formData.phone,
+              start_date: formData.start_date,
+              end_date: formData.end_date,
+              num_days: formData.num_days,
+              estimated_total: formData.estimated_total
+            })
+          });
+        } catch (smsErr) {
+          // SMS is a nice-to-have, don't block on it
+          console.log('SMS notification skipped');
+        }
+
+        // Show success
+        document.getElementById('booking-form').style.display = 'none';
+        document.getElementById('price-preview').style.display = 'none';
+        document.getElementById('success-message').classList.add('visible');
+      } else {
+        throw new Error('Form submission failed');
+      }
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Booking Request →';
+      alert('Something went wrong. Please try again or call us at (704) 677-2863.');
+    }
+  });
+</script>
+
+</body>
+</html>
