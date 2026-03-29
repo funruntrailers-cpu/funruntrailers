@@ -438,6 +438,7 @@
       <input type="hidden" name="end_date" id="form-end-date">
       <input type="hidden" name="num_days" id="form-num-days">
       <input type="hidden" name="estimated_total" id="form-estimated-total">
+      <input type="hidden" name="approve_link" id="form-approve-link">
 
       <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
         Select Dates to Continue
@@ -672,7 +673,23 @@
     ║  Example: https://formspree.io/f/xyzabcde                   ║
     ╚══════════════════════════════════════════════════════════════╝
   */
-  const FORMSPREE_URL = 'https://formspree.io/f/xgopojqy';
+  const FORMSPREE_URL = 'https://formspree.io/f/YOUR_FORMSPREE_ID';
+
+  // Build the approval link dynamically
+  const formApproveLink = document.getElementById('form-approve-link');
+  const SITE_BASE = window.location.origin;
+
+  function buildApproveLink(name, email, phone, startDate, endDate, numDays) {
+    const params = new URLSearchParams({
+      name: name,
+      email: email,
+      phone: phone,
+      start: startDate,
+      end: endDate,
+      days: numDays
+    });
+    return SITE_BASE + '/approve.html?' + params.toString();
+  }
 
   document.getElementById('booking-form').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -701,6 +718,17 @@
     submitBtn.disabled = true;
     submitBtn.textContent = 'Submitting...';
 
+    // Build the approval link
+    const approveUrl = buildApproveLink(
+      name.value.trim(),
+      email.value.trim(),
+      phone.value.trim(),
+      formStartDate.value,
+      formEndDate.value,
+      formNumDays.value
+    );
+    formApproveLink.value = approveUrl;
+
     // Build form data
     const formData = {
       name: name.value.trim(),
@@ -711,6 +739,7 @@
       end_date: formEndDate.value,
       num_days: formNumDays.value,
       estimated_total: formEstimatedTotal.value,
+      approve_link: approveUrl,
       _subject: '🚤 New Booking Request — ' + name.value.trim() + ' (' + formNumDays.value + ' days)',
     };
 
@@ -722,23 +751,23 @@
       });
 
       if (response.ok) {
-        // Also send SMS notification via Netlify function
+        // Send customer confirmation email via Netlify function
         try {
-          await fetch('/.netlify/functions/notify-sms', {
+          await fetch('/.netlify/functions/send-confirmation', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              name: formData.name,
-              phone: formData.phone,
-              start_date: formData.start_date,
-              end_date: formData.end_date,
-              num_days: formData.num_days,
-              estimated_total: formData.estimated_total
+              customer_name: name.value.trim(),
+              customer_email: email.value.trim(),
+              start_date: formStartDate.value,
+              end_date: formEndDate.value,
+              num_days: formNumDays.value,
+              estimated_total: formEstimatedTotal.value
             })
           });
-        } catch (smsErr) {
-          // SMS is a nice-to-have, don't block on it
-          console.log('SMS notification skipped');
+        } catch (confirmErr) {
+          // Confirmation email is nice-to-have, don't block on it
+          console.log('Confirmation email skipped');
         }
 
         // Show success
